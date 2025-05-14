@@ -35,7 +35,7 @@ class ClienteResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('id_cliente'),
+                TextColumn::make('id_cliente')->sortable(),
                 TextColumn::make('nome')->searchable(),
                 TextColumn::make('codigo'),
 
