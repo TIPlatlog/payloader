@@ -63,13 +63,13 @@ class PedidoResource extends Resource
                  Tables\Filters\Filter::make('criado_em')
                 ->form([
                     DatePicker::make('data_inicial')
-                        ->label('Data Inicial')
+                        ->label('Data da Entrega')
                         ->displayFormat('d/m/Y'),
                 ])
                 ->query(function (Builder $query, array $data): Builder {
                     return $query
                         ->when($data['data_inicial'] ?? null, function (Builder $query, $date) {
-                            $query->whereDate('criado_em', '=', $date);
+                            $query->whereDate('data_entrega', '=', $date);
                         });
                 }),
 
