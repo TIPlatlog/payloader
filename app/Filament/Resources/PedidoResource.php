@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\BadgeColumn;
+use Filament\Forms\Components\DatePicker;
 
 class PedidoResource extends Resource
 {
@@ -56,9 +57,23 @@ class PedidoResource extends Resource
                     $query->when($data['nome_cliente'] ?? null, fn($query) => $query->where('cliente', 'like', "%{$data['nome_cliente']}%"))
                 ),
                 Tables\Filters\Filter::make('Aprovado')->query( fn(Builder $query)=>$query->where('estatus','Aprovado')),
-                 Tables\Filters\Filter::make('Rejeitado')->query( fn(Builder $query)=>$query->where('estatus','Rejeitado')),
-                 Tables\Filters\Filter::make('Parcial')->query( fn(Builder $query)=>$query->where('estatus','Parcial')),
-                 Tables\Filters\Filter::make('Pendente')->query( fn(Builder $query)=>$query->where('estatus','Pendente'))
+                 Tables\Filters\Filter::make('Rejeitado')->query( fn(Builder $query)=>$query->orwhere('estatus','Rejeitado')),
+                 Tables\Filters\Filter::make('Parcial')->query( fn(Builder $query)=>$query->orwhere('estatus','Parcial')),
+                 Tables\Filters\Filter::make('Pendente')->query( fn(Builder $query)=>$query->orwhere('estatus','Pendente')),
+                Filter::make('criado_em')
+                ->form([
+                    DatePicker::make('data_inicial')
+                        ->label('Data Inicial')
+                        ->displayFormat('d/m/Y'),
+                ])
+                ->query(function (Builder $query, array $data): Builder {
+                    return $query
+                        ->when($data['data_inicial'] ?? null, function (Builder $query, $date) {
+                            $query->whereDate('criado_em', '=', $date);
+                        });
+                }),
+
+
             ])
             ->actions([
                 Tables\Actions\EditAction::make()->label('visualizar itens'),
