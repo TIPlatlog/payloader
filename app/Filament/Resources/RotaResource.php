@@ -32,6 +32,7 @@ class RotaResource extends Resource
                 ->label('Motorista')
                 ->sortable()
                 ->searchable(),
+	   TextColumn::make('placa_vel')->label('Placa do Veiculo')->searchable(),
             TextColumn::make('nome_fantasia')->label('Cliente')->searchable(),
              TextColumn::make('codigo_rota')->label('Codigo da Rota')->searchable(),
              TextColumn::make('data_planejada')->label('Data Planejada')->date('d/m/Y'),
