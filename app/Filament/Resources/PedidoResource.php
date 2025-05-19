@@ -71,6 +71,9 @@ class PedidoResource extends Resource
                 ->action(function (array $records) {
                     $pedidoIds = array_map(fn($record) => $record->id, $records);
                     return Excel::download(new PedidoItemsExport($pedidoIds), 'items_pedidos.xlsx');
+                      
+
+		)}
 	      
             ]);
     }
