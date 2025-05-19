@@ -65,6 +65,13 @@ class PedidoResource extends Resource
             ])
             ->bulkActions([
                 //Tables\Actions\DeleteBulkAction::make(),
+		  BulkAction::make('Exportar Itens')
+                ->label('Exportar Itens')
+                ->icon('heroicon-o-download')
+                ->action(function (array $records) {
+                    $pedidoIds = array_map(fn($record) => $record->id, $records);
+                    return Excel::download(new PedidoItemsExport($pedidoIds), 'items_pedidos.xlsx');
+	      
             ]);
     }
     
