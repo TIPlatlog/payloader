@@ -15,9 +15,10 @@ use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Actions\BulkAction;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Collection;
+use App\Exports\PedidoItemExport;
 use Filament\Forms\Components\TextInput;
 use Illuminate\Database\Eloquent\Builder;
-use App\Exports\PedidoItemsExport;
+
 
 class PedidoResource extends Resource
 {
