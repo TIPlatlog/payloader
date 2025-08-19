@@ -335,4 +335,6 @@ return [
         ],
     ],
 
+    'theme' => 'filament.themes.app',
+
 ];

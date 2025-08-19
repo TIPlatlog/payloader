@@ -35,6 +35,7 @@ class FormularioResource extends Resource
             ->columns([
                 TextColumn::make('form_id')->label('ID')->sortable(),
                  TextColumn::make('data_entrega')->DateTime('d/m/Y H:i')->label('Data do Formulário')->sortable(),
+                 TextColumn::make('hora_form')->label('Hora do formulario'),
                   BadgeColumn::make('estatus')->sortable()->searchable()
                     ->colors([
                    'success' => fn($state) => $state === 'Dentro do padrão',
