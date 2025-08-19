@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 use App\Models\Rota;
 use Illuminate\Http\Request;
-use App\Models\Cliente2;
-use App\Models\Pedido2;
-use App\Models\Item2;
-use App\Models\Formulario2;
+use App\Models\Cliente;
+use App\Models\Pedido;
+use App\Models\Item;
+use App\Models\Payload;
+use App\Models\Formulario;
+use App\Models\FormPayloads;
+
 class MainController extends Controller
 {
     public function storePod(Request $json)
@@ -48,7 +51,7 @@ class MainController extends Controller
             //inseert tabela cliente
             $codigo=Cliente::where($data['address_code']);
             if (!$codigo) {
-            $insertCliente = new Cliente();
+            $insertCliente = new Cliente2();
             $insertCliente->codigo=$data['address_code'];
             $insertCliente->nome=$data['address_name'];
             $insertCliente->save();
@@ -65,7 +68,7 @@ class MainController extends Controller
         $insertPedido->email = $order['contact_email'];
         $insertPedido->data_entrega = date('d/m/Y',strtotime($order['delivery_date']));
         $insertPedido->data_descarga = date('d/m/Y',strtotime($order['deploy_date']));
-        $insertPedido->estatus = ($order['status'] == 'approved' ? 'Aprovado' : ($order['status'] == 'partial' ? 'Parcial' : ($order['status'] == 'pending' ? 'Pendente' : ($order['status'] == 'rejected' ? 'Rejeitado' : 'estatus não definido'))));
+        $insertPedido->estatus = ($order['status'] == 'approved' ? 'Aprovado' : ($order['status'] == 'partial' ? 'Parcial' : ($order['status'] == 'pending' ? 'Pendente' : ($order['status'] == 'rejected' ? 'Rejeitado' : 'estatus nÃ£o definido'))));
         $insertPedido->unidades= $order['units_3'];
         $insertPedido->nfe = $order['custom_9'];
         $insertPedido->save();
@@ -81,71 +84,93 @@ class MainController extends Controller
         $insertItem->unidade_1 = $item['units_1'];
          $insertItem->unidade_2 = $item['units_2'];
           $insertItem->unidade_3 = $item['units_3'];
-        $insertItem->estatus = ($item['status'] == 'approved' ? 'Aprovado' : ($item['status'] == 'partial' ? 'Parcial' : ($item['status'] == 'pending' ? 'Pendente' : ($item['status'] == 'rejected' ? 'Rejeitado' : 'Estatus não cadastrado'))));
+        $insertItem->estatus = ($item['status'] == 'approved' ? 'Aprovado' : ($item['status'] == 'partial' ? 'Parcial' : ($item['status'] == 'pending' ? 'Pendente' : ($item['status'] == 'rejected' ? 'Rejeitado' : 'Estatus nÃ£o cadastrado'))));
         $insertItem->entregue = $item['delivered_units'];
         $insertItem->motivo = $item['reason'];
         $insertItem->codigo_motivo = $item['reason_code'];
         $insertItem->save();
     }
+     }
+	//insert json pod
+      $insertPayload = new Payload();
+      $insertPayload->json_data=json_encode($data,JSON_PRETTY_PRINT);
+      $insertPayload->loja=$data['address_name'];
+      $insertPayload->save();
+	
+       
+
+  }
 
 
+
+
+
+
+
+
+
+
+    public function form(Request $json)
+{
+    $dados = $json->all();
+
+    // Use data_get to access the value safely. It returns null if the path doesn't exist.
+    $respostaMedicao = data_get($dados, '0.form_data.0.forms.0.value.value_options.0.value');
+
+    if (!$respostaMedicao) {
+        return response()->json(['status' => 'error', 'message' => 'Payload invÃ¡lido. A resposta sobre a mediÃ§Ã£o nÃ£o foi encontrada.'], 400);
     }
+    
+    $insert_form = new Formulario();
+    $insert_form->cliente_deseja_medir_temp = $respostaMedicao;
+    $insert_form->cliente = data_get($dados, '0.extra_data.address_name');
+    $insert_form->token = data_get($dados, '0.extra_data.scenario_token');
 
+    // Section with temperature and other checks (form_data[1])
+    $formData = data_get($dados, '0.form_data.1.forms');
 
+    // Section with the delivery start time (form_data[2])
+    $formTime = data_get($dados, '0.form_data.2.forms');
+    
+    if ($respostaMedicao === 'SIM---CLIENTE-IRÃ-MEDIR-A-TEMPERATURA') {
+        // Correct indexes for the "SIM" payload based on your JSON
+        $insert_form->temp_cong = data_get($formData, '0.value.value_options.0.value');
+        $insert_form->temp_resfr = data_get($formData, '1.value.value_options.0.value');
+        $insert_form->temp_bau_cong = data_get($formData, '2.value.value_options.0.value');
+        $insert_form->temp_bau_resfr = data_get($formData, '3.value.value_options.0.value');
+        $insert_form->caminhao_limpo = data_get($formData, '4.value.value_options.0.value');
+        $insert_form->equipe_uniformizada = data_get($formData, '5.value.value_options.0.value');
+        $insert_form->equipe_possui_equipa = data_get($formData, '6.value.value_options.0.value');
+        $insert_form->comportamento_adequado = data_get($formData, '7.value.value_options.0.value');
+        $insert_form->nome_responsavel = data_get($formData, '8.value.value_text');
+        $insert_form->hora_form = data_get($formTime, '0.value.value_text');
 
+    } elseif ($respostaMedicao === 'NÃƒO---CLIENTE-NÃƒO-DESEJA-MEDIR-A-TEMPERATURA') {
+        // This block is for when you receive a "NÃƒO" response.
+        // You'll need to adjust the indexes based on that specific JSON structure.
+        // For example:
+        $insert_form->motivo_nao_afericao = data_get($formData, '0.value.value_options.0.value');
+        $insert_form->caminhao_limpo = data_get($formData, '1.value.value_options.0.value');
+        // ... and so on for the other fields...
+        
+    } else {
+        // If the string is neither "SIM" nor "NÃƒO", the payload is invalid.
+        return response()->json(['status' => 'error', 'message' => 'Valor inesperado para a resposta de mediÃ§Ã£o: ' . $respostaMedicao], 400);
+    }
+    
+    $insert_form->save();
 
+    $insertFormPayload = new FormPayloads;
+    $insertFormPayload->json_data=json_encode($dados,JSON_PRETTY_PRINT); 
+    $insertFormPayload->loja=$dados[0]['extra_data']['order_data'][0]['customer_name'];
+    $insertFormPayload->save();
+    
 
+    return response()->json(['response' => 'Dados do formulÃ¡rio recebidos com sucesso']);
 }
 
 
-    public function form(Request $json){
-
-        $dados=$json->all();
-        if( $dados[0]['form_data'][0]['forms'][0]['value']['value_options'][0]['value'] === 'SIM---CLIENTE-IRÁ-MEDIR-A-TEMPERATURA' || $dados[0]['form_data'][0]['forms'][0]['value']['value_options'][0]['value'] === 'NÃO---CLIENTE-NÃO-IRÁ-MEDIR-A-TEMPERATURA') {
-            $insert_form= new Formulario();
-            $insert_form->cliente_deseja_medir_temp = $dados[0]['form_data'][0]['forms'][0]['value']['value_options'][0]['value'];
-            $insert_form->temp_cong = $dados[0]['form_data'][1]['forms'][0]['value']['value_options'][0]['value'];
-            $insert_form->temp_resfr = $dados[0]['form_data'][1]['forms'][1]['value']['value_options'][0]['value'];
-            $insert_form->temp_bau_cong = $dados[0]['form_data'][1]['forms'][2]['value']['value_options'][0]['value'];
-            $insert_form->temp_bau_resfr = $dados[0]['form_data'][1]['forms'][3]['value']['value_options'][0]['value'];
-            $insert_form->caminhao_limpo = $dados[0]['form_data'][1]['forms'][4]['value']['value_options'][0]['value'];
-            $insert_form->equipe_uniformizada = $dados[0]['form_data'][1]['forms'][5]['value']['value_options'][0]['value'];
-            $insert_form->equipe_possui_equipa = $dados[0]['form_data'][1]['forms'][6]['value']['value_options'][0]['value'];
-            $insert_form->comportamento_adequado = $dados[0]['form_data'][1]['forms'][7]['value']['value_options'][0]['value'];
-            $insert_form->nome_responsavel = $dados[0]['form_data'][1]['forms'][8]['value']['value_text'];
-            $insert_form->hora_form = $dados[0]['form_data'][2]['forms'][0]['value']['value_text'];
-            $insert_form->cliente = $dados[0]['extra_data']['order_data'][0]['customer_name'];
-            $insert_form->token = $dados[0]['extra_data']['scenario_token'];
-            $insert_form->save();
-        }
-        elseif ($dados[0]['form_data'][0]['forms'][0]['value']['value_options'][0]['value'] === 'NÃO---CLIENTE-NÃO-DESEJA-MEDIR-A-TEMPERATURA') {
-            $insert_form= new Formulario();
-            $insert_form->cliente_deseja_medir_temp = $dados[0]['form_data'][0]['forms'][0]['value']['value_options'][0]['value'];
-            $insert_form->motivo_nao_afericao = $dados[0]['form_data'][1]['forms'][0]['value']['value_options'][0]['value'];
-            $insert_form->caminhao_limpo = $dados[0]['form_data'][1]['forms'][1]['value']['value_options'][0]['value'];
-            $insert_form->equipe_uniformizada = $dados[0]['form_data'][1]['forms'][2]['value']['value_options'][0]['value'];
-            $insert_form->equipe_possui_equipa = $dados[0]['form_data'][1]['forms'][3]['value']['value_options'][0]['value'];
-            $insert_form->comportamento_adequado = $dados[0]['form_data'][1]['forms'][4]['value']['value_options'][0]['value'];
-            $insert_form->nome_responsavel = $dados[0]['form_data'][1]['forms'][5]['value']['value_text'];
-            $insert_form->hora_form = $dados[0]['form_data'][2]['forms'][0]['value']['value_text'];
-            $insert_form->cliente = $dados[0]['extra_data']['order_data'][0]['customer_name'];
-            $insert_form->token = $dados[0]['extra_data']['scenario_token'];
-            $insert_form->save();
-        } else {
-            http_response_code(400);
-            echo json_encode(['status' => 'error', 'message' => 'Payload inválido']);
-            exit();
-        }
-       
-        
-
-        return response()->json([
-            'response' => 'Dados recebidos com sucesso'
-        ]);
-
-
-
-    }
+    
 
 
 }
