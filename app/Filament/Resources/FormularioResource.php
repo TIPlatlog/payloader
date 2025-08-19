@@ -84,7 +84,21 @@ class FormularioResource extends Resource
                    $query->where('codigo_rota', $codigo_rota);
              });
         }),
-
+                Filter::make('Estatus')->form([
+                    \Filament\Forms\Components\Select::make('estatus')
+                        ->label('Estatus')
+                        ->options([
+                            'Dentro do padrão' => 'Dentro do padrão',
+                            'Fora do padrão (ambos)' => 'Fora do padrão (ambos)',
+                            'Fora do padrão resfriado' => 'Fora do padrão resfriado',
+                            'Fora do padrão congelado' => 'Fora do padrão congelado',
+                        ])
+                        ->searchable(),
+                ])->query(function (Builder $query, array $data): Builder {
+                    return $query->when($data['estatus'] ?? null, function (Builder $query, $estatus) {
+                        $query->where('estatus', $estatus);
+                    });
+                }),
 
                 Filter::make('data_entrega')
                     ->form([
