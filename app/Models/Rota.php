@@ -12,4 +12,11 @@ class Rota extends Model
     protected $primaryKey = 'rota_id';
     public $incrementing = true;
     protected $keyType = 'int';
+    public $timestamps = false;
+
+
+    public function pedidos()
+    {
+        return $this->hasMany(Pedido::class, 'rota_id', 'rota_id');
+    }
 }

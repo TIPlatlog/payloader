@@ -41,7 +41,9 @@ class FormPayloadsResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('id')->label('ID')
+                TextColumn::make('id')->label('ID')->sortable(),
+		TextColumn::make('loja')->label('Loja')->searchable(),
+		TextColumn::make('data_de_insercao')->label('Data')
             ])
             ->filters([
                 //
