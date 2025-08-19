@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9f1004bd514cc02c847206e06977fb11",
+    "content-hash": "ef936264545c6f5ba60e03cc7ca01c21",
     "packages": [
         {
             "name": "akaunting/laravel-money",
@@ -232,25 +232,25 @@
         },
         {
             "name": "blade-ui-kit/blade-heroicons",
-            "version": "1.5.0",
+            "version": "1.6.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/blade-ui-kit/blade-heroicons.git",
-                "reference": "53d149fb163b4df4829ce2c89442cf2424704c25"
+                "url": "https://github.com/driesvints/blade-heroicons.git",
+                "reference": "3c20f2d6fb004f434dd3e815b222671449c66903"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/blade-ui-kit/blade-heroicons/zipball/53d149fb163b4df4829ce2c89442cf2424704c25",
-                "reference": "53d149fb163b4df4829ce2c89442cf2424704c25",
+                "url": "https://api.github.com/repos/driesvints/blade-heroicons/zipball/3c20f2d6fb004f434dd3e815b222671449c66903",
+                "reference": "3c20f2d6fb004f434dd3e815b222671449c66903",
                 "shasum": ""
             },
             "require": {
                 "blade-ui-kit/blade-icons": "^1.1",
-                "illuminate/support": "^8.0|^9.0|^10.0|^11.0",
+                "illuminate/support": "^8.0|^9.0|^10.0|^11.0|^12.0",
                 "php": "^7.4|^8.0"
             },
             "require-dev": {
-                "orchestra/testbench": "^6.0|^7.0|^8.0|^9.0",
+                "orchestra/testbench": "^6.0|^7.0|^8.0|^9.0|^10.0",
                 "phpunit/phpunit": "^9.0|^10.0|^11.0"
             },
             "type": "library",
@@ -284,8 +284,8 @@
                 "laravel"
             ],
             "support": {
-                "issues": "https://github.com/blade-ui-kit/blade-heroicons/issues",
-                "source": "https://github.com/blade-ui-kit/blade-heroicons/tree/1.5.0"
+                "issues": "https://github.com/driesvints/blade-heroicons/issues",
+                "source": "https://github.com/driesvints/blade-heroicons/tree/1.6.0"
             },
             "funding": [
                 {
@@ -293,15 +293,11 @@
                     "type": "custom"
                 },
                 {
-                    "url": "https://github.com/caneco",
-                    "type": "github"
-                },
-                {
                     "url": "https://github.com/driesvints",
                     "type": "github"
                 }
             ],
-            "time": "2024-05-23T08:16:22+00:00"
+            "time": "2025-06-27T08:38:25+00:00"
         },
         {
             "name": "blade-ui-kit/blade-icons",

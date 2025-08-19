@@ -56,6 +56,14 @@ return [
             'throw' => false,
         ],
 
+        'external_files'=>[
+            'driver' => 'local',
+            'root' => '/var/www/termo/assinados',
+            'url' => env('APP_URL').'/external_files',
+            'visibility' => 'public',
+            'throw' => false,
+        ],
+
     ],
 
     /*

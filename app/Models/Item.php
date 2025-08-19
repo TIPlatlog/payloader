@@ -10,9 +10,10 @@ class Item extends Model
     use HasFactory;
     protected $table='items';
     protected $guarded=[];
-    protected $primaryKey = 'pedido_id';
+    protected $primaryKey = 'item_id';
     public $incrementing = true;
     protected $keyType = 'int';
+    public $timestamps = false;
 
     public function pedido()
     {

@@ -19,11 +19,28 @@ class PedidoItemsExports implements FromCollection, WithHeadings
     public function collection(): Collection
     {
         return Item::whereIn('pedido_id', $this->pedidoIds)
-                   ->get(['item_id', 'codigo_item', 'descricao', 'entregue', 'motivo']);
+            ->get()
+            ->map(function ($item) {
+                // Mapeia os dados para corresponderem aos cabeçalhos e formata-os
+                return [
+                    'ID' => $item->item_id, 
+                    'Código' => $item->codigo_item,
+                    'Descrição' => $item->descricao,
+                    'Entregue' => $item->entregue,
+                    'Motivo' => $item->motivo,
+                ];
+            });
     }
 
     public function headings(): array
     {
-        return ['ID', 'C�digo', 'Descri��o', 'Entregue', 'Motivo'];
+        // Certifique-se de que os cabeçalhos correspondam exatamente às chaves do array acima
+        return [
+            'ID', 
+            'Código', 
+            'Descrição', 
+            'Entregue', 
+            'Motivo'
+        ];
     }
 }

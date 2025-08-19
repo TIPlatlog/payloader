@@ -1,12 +1,17 @@
 <?php
+
 namespace App\Exports;
 
 use App\Models\Item;
-use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithChunkReading;
+use Maatwebsite\Excel\Concerns\WithMapping; // <<-- Adicione esta interface
 use Illuminate\Support\Collection;
 
-class PedidoItemsExport implements FromCollection, WithHeadings
+ini_set('max_execution_time', 300);
+// Adicione a interface WithMapping
+class PedidoItemsExport implements FromQuery, WithHeadings, WithChunkReading, WithMapping
 {
     protected array $pedidoIds;
 
@@ -15,14 +20,67 @@ class PedidoItemsExport implements FromCollection, WithHeadings
         $this->pedidoIds = $pedidoIds;
     }
 
-    public function collection(): Collection
+    public function query()
     {
-        return Item::whereIn('pedido_id', $this->pedidoIds)
-                   ->get(['item_id', 'codigo_item', 'descricao', 'entregue', 'motivo']);
+        return Item::query()
+                     ->whereIn('pedido_id', $this->pedidoIds)
+                     ->with('pedido.rota');
+    }
+
+    // Use o WithMapping para mapear os dados da consulta
+    public function map($item): array
+    {
+        // Certifique-se de que cada valor aqui corresponde a um cabeçalho
+        $pedido = optional($item->pedido);
+        $rota = optional($pedido->rota);
+
+        return [
+            // Dados do Item
+            $item->item_id,
+            $item->codigo_item,
+            $item->descricao,
+            $item->unidade_3, 
+            $item->entregue,
+            $item->motivo,
+            $pedido->data_entrega,
+            
+            // Dados do Pedido
+            $pedido->pedido_id,
+            $pedido->cod_pedido,
+            $pedido->cliente,
+            $pedido->estatus,
+            
+            // Dados da Rota
+            $rota->rota_id,
+            $rota->codigo_rota,
+            $rota->placa_vel,
+            $rota->nome_motorista,
+        ];
+    }
+    
+    public function chunkSize(): int
+    {
+        return 3000;
     }
 
     public function headings(): array
     {
-        return ['ID', 'C�digo', 'Descri��o', 'Entregue', 'Motivo'];
+        return [
+            'ID do Item',
+            'Código do Item',
+            'Descrição do Item',
+            'Solicitado',
+            'Entregue',
+            'Motivo',
+            'Data de Entrega',
+            'ID do Pedido',
+            'Código do Pedido',
+            'Cliente',
+            'Status do Pedido',
+            'ID da Rota',
+            'Código da Rota',
+            'Placa do Veículo',
+            'Motorista',
+        ];
     }
 }

@@ -5,7 +5,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Formulario extends Model
+class Formulario2 extends Model
 {
     use HasFactory;
     protected $connection="mysql2";
@@ -20,3 +20,4 @@ class Formulario extends Model
     {
         return $this->hasMany(PedForm::class, 'form_id', 'form_id');
     }
+}

@@ -5,10 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Item extends Model
+class Item2 extends Model
 {
     use HasFactory;
-    protected $connection="mysql2"
+    protected $connection="mysql2";
     protected $table='items';
     protected $guarded=[];
     protected $primaryKey = 'pedido_id';

@@ -12,9 +12,13 @@ class Pedido extends Model
     protected $primaryKey = 'pedido_id';
     public $incrementing = true;
     protected $keyType = 'int';
+     public $timestamps = false;
 public function items()
     {
         return $this->hasMany(Item::class, 'pedido_id'); 
     }
-
+ public function rota()
+    {
+        return $this->belongsTo(Rota::class, 'rota_id');
+    }
 }

@@ -15,10 +15,14 @@ use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Actions\BulkAction;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Collection;
-use App\Exports\PedidoItemExport;
+use App\Exports\PedidoItemsExport;
 use Filament\Forms\Components\TextInput;
 use Illuminate\Database\Eloquent\Builder;
-
+use Filament\Tables\Filters\Filter;
+use Filament\Forms\Components\DatePicker;
+use Filament\Tables\Filters\SelectFilter;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class PedidoResource extends Resource
 {
@@ -30,7 +34,7 @@ class PedidoResource extends Resource
     {
         return $form
             ->schema([
-                // Aqui você pode adicionar campos de formulário, caso necessário
+                // Aqui vocÃª pode adicionar campos de formulÃ¡rio, caso necessÃ¡rio
             ]);
     }
 
@@ -39,7 +43,7 @@ class PedidoResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('pedido_id')->sortable(),
-                TextColumn::make('cliente'),
+                TextColumn::make('cliente')->searchable(),
                 TextColumn::make('cod_pedido')->searchable(),
                 TextColumn::make('nota_pedido'),
                 BadgeColumn::make('estatus')->colors([
@@ -47,7 +51,15 @@ class PedidoResource extends Resource
                     'warning' => fn($state) => $state === 'Parcial',
                     'danger' => fn($state) => $state === 'Rejeitado',
                 ]),
-                TextColumn::make('data_entrega')->label('Data')->date('d/m/Y'),
+                TextColumn::make('data_entrega')
+                    ->label('Data')
+                    ->formatStateUsing(function ($state) {
+                        try {
+                            return Carbon::createFromFormat('d/m/Y', $state)->format('d/m/Y');
+                        } catch (\Exception $e) {
+                            return $state;
+                        }
+                    }),
             ])
             ->filters([
                 Tables\Filters\Filter::make('Nome do Cliente')
@@ -59,29 +71,42 @@ class PedidoResource extends Resource
                     ->query(fn(Builder $query, array $data) =>
                         $query->when($data['nome_cliente'] ?? null, fn($query) => $query->where('cliente', 'like', "%{$data['nome_cliente']}%"))
                     ),
-                Tables\Filters\Filter::make('Aprovado')->query(fn(Builder $query) => $query->where('estatus', 'Aprovado')),
-                Tables\Filters\Filter::make('Rejeitado')->query(fn(Builder $query) => $query->where('estatus', 'Rejeitado')),
-                Tables\Filters\Filter::make('Parcial')->query(fn(Builder $query) => $query->where('estatus', 'Parcial')),
-                Tables\Filters\Filter::make('Pendente')->query(fn(Builder $query) => $query->where('estatus', 'Pendente')),
+                SelectFilter::make('estatus')
+                    ->options([
+                        'Aprovado' => 'Aprovado',
+                        'Parcial' => 'Parcial',
+                        'Rejeitado' => 'Rejeitado',
+                        'Pendente' => 'Pendente',
+                    ])
+                    ->multiple(),
+                Filter::make('data_entrega')
+                    ->form([
+                        DatePicker::make('from')->label('Data Inicial'),
+                        DatePicker::make('until')->label('Data Final'),
+                    ])
+                    ->query(fn (Builder $query, array $data): Builder => $query
+                        ->when(
+                            $data['from'],
+                            fn (Builder $query, $date): Builder => $query->whereDate('data_entrega', '>=', $date),
+                        )
+                        ->when(
+                            $data['until'],
+                            fn (Builder $query, $date): Builder => $query->whereDate('data_entrega', '<=', $date),
+                        )
+                    )
             ])
             ->actions([
                 Tables\Actions\EditAction::make()->label('Visualizar Itens'),
             ])
             ->bulkActions([
-                BulkAction::make('Exportar Itens')
+                BulkAction::make('exportarItens')
                     ->label('Exportar Itens')
                     ->icon('heroicon-o-download')
                     ->action(function (Collection $records) {
-                        // Extraindo os IDs dos pedidos selecionados para a exportação
-                        $pedidoIds = $records->pluck('id')->toArray();
-
-                        // Verificando se há pedidos selecionados
-                        if (empty($pedidoIds)) {
-                            throw new \Exception("Nenhum pedido selecionado para exportação.");
-                        }
-
-                        // Realizando o download da planilha de itens
-                        return Excel::download(new PedidoItemsExport($pedidoIds), 'items_pedidos.xlsx');
+                        $pedidoIds = $records->pluck('pedido_id')->toArray();
+                        
+                        Log::channel('exports')->info('Exportando itens dos pedidos: ' . implode(', ', $pedidoIds));
+                        return \Maatwebsite\Excel\Facades\Excel::download(new PedidoItemsExport($pedidoIds), 'itens_pedidos.xlsx');
                     }),
             ]);
     }

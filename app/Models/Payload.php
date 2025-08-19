@@ -12,6 +12,7 @@ class Payload extends Model
     protected $primaryKey = 'id';
     public $incrementing = true;
     protected $keyType = 'int';
+     public $timestamps = false;
 
 	protected $casts=['data_de_insercao' => 'datetime'];
 }
