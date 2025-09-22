@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
+use pxlrbt\FilamentExcel\Actions\Tables\ExportAction;
+use pxlrbt\FilamentExcel\Actions\Tables\ExportBulkAction;
 
 
 class UserResource extends Resource
@@ -42,6 +44,8 @@ class UserResource extends Resource
             ->columns([
                 TextColumn::make('name')->label('nome'),
                 TextColumn::make('email'),
+                TextColumn::make('roles.name')->label('Acesso'),
+                TextColumn::make('updated_at')->label('atualizado em')->datetime('d/m/Y h:i'),
                 TextColumn::make('created_at')->label('criado em')->datetime('d/m/Y h:i')
                 
             ])
@@ -53,6 +57,7 @@ class UserResource extends Resource
             ])
             ->bulkActions([
                 Tables\Actions\DeleteBulkAction::make(),
+                ExportBulkAction::make('Exportar')->label('Exportar'),
             ]);
     }
     

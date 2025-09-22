@@ -108,6 +108,9 @@ class PedidoResource extends Resource
                         Log::channel('exports')->info('Exportando itens dos pedidos: ' . implode(', ', $pedidoIds));
                         return \Maatwebsite\Excel\Facades\Excel::download(new PedidoItemsExport($pedidoIds), 'itens_pedidos.xlsx');
                     }),
+
+
+                    
             ]);
     }
 

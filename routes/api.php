@@ -23,4 +23,6 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 Route::post('/pod',[MainController::class,'storePod']);
 Route::post('/formulario',[MainController::class,'form']);
-
+Route::get('/get-formulario/{id}',[MainController::class,'getForm']);
+Route::get('/get-form-payloads/{loja}/{date}',[MainController::class,'getFormPayloads']);
+Route::post('/debug',[MainController::class,'debug']);

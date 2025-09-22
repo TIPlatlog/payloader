@@ -93,7 +93,7 @@ class MainController extends Controller
      }
 	//insert json pod
       $insertPayload = new Payload();
-      $insertPayload->json_data=json_encode($data,JSON_PRETTY_PRINT);
+      $insertPayload->json_data=json_encode($data,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
       $insertPayload->loja=$data['address_name'];
       $insertPayload->save();
 	
@@ -151,6 +151,14 @@ class MainController extends Controller
         // For example:
         $insert_form->motivo_nao_afericao = data_get($formData, '0.value.value_options.0.value');
         $insert_form->caminhao_limpo = data_get($formData, '1.value.value_options.0.value');
+        $insert_form->equipe_uniformizada = data_get($formData, '5.value.value_options.0.value');
+        $insert_form->equipe_possui_equipa = data_get($formData, '6.value.value_options.0.value');
+        $insert_form->comportamento_adequado = data_get($formData, '7.value.value_options.0.value');
+        $insert_form->nome_responsavel = data_get($formData, '8.value.value_text');
+        $insert_form->hora_form = data_get($formTime, '0.value.value_text');
+
+        return response()->json(['status' => 'success', 'message' =>data_get($formTime, '0.value.value_text'),'resposta formulario'=>$respostaMedicao]);
+
         // ... and so on for the other fields...
         
     } else {
@@ -170,7 +178,39 @@ class MainController extends Controller
 }
 
 
-    
+    public function getForm($id)
+    {
+        $form = Formulario::find($id);
+
+        if (!$form) {
+            return response()->json(['status' => 'error', 'message' => 'Formulário não encontrado.'], 404);
+        }
+
+        return response()->json($form);
+    }
+
+    public function getFormPayloads($loja, $date)
+    {
+        $formPayloads = FormPayloads::where('loja', $loja)
+                                    ->whereDate('data_de_insercao', $date)
+                                    ->get();
+
+        if ($formPayloads->isEmpty()) {
+            return response()->json(['status' => 'error', 'message' => 'Nenhum payload encontrado para o cliente e data especificados.'], 404);
+        }
+
+        return response()->json($formPayloads->json_data);
+    }
 
 
+
+    public function debug(Request $request)
+    {
+        $data = $request->all();
+        $hora_form=$data['0']['form_data']['2']['forms']['0']['value']['value_text'];
+        return response()->json(['hora_form' => $hora_form]);
+
+        
+
+    }
 }

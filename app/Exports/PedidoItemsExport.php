@@ -49,12 +49,16 @@ class PedidoItemsExport implements FromQuery, WithHeadings, WithChunkReading, Wi
             $pedido->cod_pedido,
             $pedido->cliente,
             $pedido->estatus,
+            $pedido->nota_pedido,
+            $pedido->nfe,
+
             
             // Dados da Rota
             $rota->rota_id,
             $rota->codigo_rota,
             $rota->placa_vel,
             $rota->nome_motorista,
+            $rota->descricao,
         ];
     }
     
@@ -77,10 +81,13 @@ class PedidoItemsExport implements FromQuery, WithHeadings, WithChunkReading, Wi
             'Código do Pedido',
             'Cliente',
             'Status do Pedido',
+            'Nota do Pedido',
+            'NFE',
             'ID da Rota',
             'Código da Rota',
             'Placa do Veículo',
             'Motorista',
+            'Plano',
         ];
     }
 }
