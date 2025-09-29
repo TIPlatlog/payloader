@@ -51,6 +51,8 @@ class FormularioResource extends Resource
                 TextColumn::make('temp_bau_resfr')->label('Bau Resfriado'),
                 TextColumn::make('caminhao_limpo')->label('Carro Limpo'),
                 TextColumn::make('comportamento_adequado')->label('Comportamento Adequado'),
+                TextColumn::make('equipe_uniformizada')->label('Equipe Uniformizada'),
+                TextColumn::make('equipe_possui_equipa')->label('Equipe Possui Equipamento'),
                 TextColumn::make('nome_responsavel')->label('Responsável')->searchable(),
                
                    

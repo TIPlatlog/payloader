@@ -64,6 +64,15 @@ return [
             'throw' => false,
         ],
 
+
+          'coletores'=>[
+            'driver' => 'local',
+            'root' => '/var/www/termo/coletores',
+            'url' => env('APP_URL').'/external_files',
+            'visibility' => 'public',
+            'throw' => false,
+        ],
+
     ],
 
     /*
