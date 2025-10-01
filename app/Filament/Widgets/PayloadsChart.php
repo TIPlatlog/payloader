@@ -3,40 +3,40 @@
 namespace App\Filament\Widgets;
 
 use Filament\Widgets\LineChartWidget;
-use App\Models\Formulario; // Certifique-se de que este é o caminho correto para o seu modelo
-use Carbon\Carbon; // Importe a classe Carbon para manipulação de datas
+use App\Models\Formulario; // Certifique-se de que este ï¿½ o caminho correto para o seu modelo
+use Carbon\Carbon; // Importe a classe Carbon para manipulaï¿½ï¿½o de datas
 
 class PayloadsChart extends LineChartWidget
 {
-    protected static ?string $heading = 'Status dos Formulários (Últimos 7 Dias)';
+    protected static ?string $heading = 'Status dos Formularios (ultimos 7 Dias)';
 
-    // Opcional: Define a ordem do widget no dashboard. Menor número = mais acima.
+    // Opcional: Define a ordem do widget no dashboard. Menor nï¿½mero = mais acima.
     protected static ?int $sort = 2;
 
     protected function getData(): array
     {
         $labels = []; // Para as datas no eixo X
-        $dataDentroPadrao = []; // Para a contagem de "Dentro do Padrão"
-        $dataForaPadrao = []; // Para a contagem de "Fora do Padrão"
+        $dataDentroPadrao = []; // Para a contagem de "Dentro do Padrï¿½o"
+        $dataForaPadrao = []; // Para a contagem de "Fora do Padrï¿½o"
 
-        // Loop para coletar dados dos últimos 7 dias
+        // Loop para coletar dados dos ï¿½ltimos 7 dias
         for ($i = 6; $i >= 0; $i--) {
             $date = Carbon::today()->subDays($i);
             $labels[] = $date->format('D, M d'); // Ex: "Qui, Jul 03"
 
-            // Contagem para "Dentro do Padrão"
-            $countDentro = Formulario::where('estatus', 'Dentro do Padrão')
-                                     ->whereDate('created_at', $date) // Ou 'updated_at', dependendo da sua necessidade
+            // Contagem para "Dentro do Padrï¿½o"
+            $countDentro = Formulario::where('estatus', 'Dentro do PadrÃ£o')
+                                     ->whereDate('data_entrega', $date) // Ou 'updated_at', dependendo da sua necessidade
                                      ->count();
             $dataDentroPadrao[] = $countDentro;
 
-            // Contagem para "Fora do Padrão" (agrupando os diferentes tipos)
+            // Contagem para "Fora do Padrï¿½o" (agrupando os diferentes tipos)
             $countFora = Formulario::where(function ($query) {
-                                        $query->where('estatus', 'Fora do Padrão Congelado')
-                                              ->orWhere('estatus', 'Fora do Padrão Resfriado')
-                                              ->orWhere('estatus', 'Fora do Padrão ambos');
+                                        $query->where('estatus', 'Fora do PadrÃ£o Congelado')
+                                              ->orWhere('estatus', 'Fora do PadrÃ£o Resfriado')
+                                              ->orWhere('estatus', 'Fora do PadrÃ£o ambos');
                                     })
-                                    ->whereDate('created_at', $date) // Ou 'updated_at'
+                                    ->whereDate('data_entrega', $date) // Ou 'updated_at'
                                     ->count();
             $dataForaPadrao[] = $countFora;
         }
@@ -44,27 +44,27 @@ class PayloadsChart extends LineChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Dentro do Padrão',
+                    'label' => 'Dentro do PadrÃ£o',
                     'data' => $dataDentroPadrao,
                     'borderColor' => '#10B981', // Tailwind green-500
                     'backgroundColor' => 'rgba(16, 185, 129, 0.2)', // Levemente transparente
                     'fill' => true,
-                    'tension' => 0.4, // Suaviza a linha do gráfico
+                    'tension' => 0.4, // Suaviza a linha do grï¿½fico
                 ],
                 [
-                    'label' => 'Fora do Padrão',
+                    'label' => 'Fora do PadrÃ£o',
                     'data' => $dataForaPadrao,
                     'borderColor' => '#EF4444', // Tailwind red-500
                     'backgroundColor' => 'rgba(239, 68, 68, 0.2)', // Levemente transparente
                     'fill' => true,
-                    'tension' => 0.4, // Suaviza a linha do gráfico
+                    'tension' => 0.4, // Suaviza a linha do grï¿½fico
                 ],
             ],
             'labels' => $labels,
         ];
     }
 
-    // Opcional: Configurações adicionais para o gráfico
+    // Opcional: Configuraï¿½ï¿½es adicionais para o grï¿½fico
     protected function getOptions(): array
     {
         return [
@@ -79,7 +79,7 @@ class PayloadsChart extends LineChartWidget
                 'y' => [
                     'beginAtZero' => true,
                     'ticks' => [
-                        'precision' => 0, // Garante que o eixo Y mostre números inteiros
+                        'precision' => 0, // Garante que o eixo Y mostre nï¿½meros inteiros
                     ],
                 ],
             ],

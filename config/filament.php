@@ -141,7 +141,8 @@ return [
         'path' => app_path('Filament/Widgets'),
         'register' => [
             Widgets\AccountWidget::class,
-            Widgets\FilamentInfoWidget::class,
+            #\App\Filament\Widgets\FormPayloads2::class,
+            
         ],
     ],
 
@@ -336,5 +337,4 @@ return [
     ],
 
     'theme' => 'filament.themes.app',
-
 ];
