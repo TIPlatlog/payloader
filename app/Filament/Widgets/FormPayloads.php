@@ -5,38 +5,44 @@ namespace App\Filament\Widgets;
 use App\Models\Payload;
 use Carbon\Carbon;
 use Filament\Widgets\LineChartWidget;
+use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 
 class FormPayloads2 extends LineChartWidget
 {
+    use HasWidgetShield;
+
     protected static ?string $heading = 'Payloads Recebidos na Última Hora';
+    protected static ?int $sort = 3;
+
+    // Em vez da propriedade estática (compatibilidade entre versões)
+    public function getColumnSpan(): int | string | array
+    {
+        return 1; // 1 coluna (altere para 'full' ou 2 se quiser ocupar toda largura)
+    }
 
     protected function getData(): array
     {
-        $payloads = Payload::where('data_de_insercao', '>=', Carbon::now()->subHour())->get()->paginate(20);
+        $now = Carbon::now();
 
-        // Agrupa os payloads em intervalos de 10 minutos
-        $payloadsPerMinute = $payloads->groupBy(function ($payload) {
-            return Carbon::parse($payload->data_de_insercao)->format('H:i');
-        });
+        $payloads = Payload::selectRaw("DATE_FORMAT(data_de_insercao, '%H:%i') as minute, COUNT(*) as total")
+            ->where('data_de_insercao', '>=', $now->copy()->subHour())
+            ->groupBy('minute')
+            ->orderBy('minute')
+            ->pluck('total', 'minute');
 
         $labels = [];
         $data = [];
-        $now = Carbon::now();
 
-        // Loop pelos últimos 60 minutos em intervalos de 10 minutos
         for ($i = 5; $i >= 0; $i--) {
             $time = $now->copy()->subMinutes($i * 10);
             $formattedTime = $time->format('H:i');
-            
-            // Pega os 10 minutos anteriores para agrupar corretamente
+
             $intervalCounts = 0;
             for ($j = 0; $j < 10; $j++) {
                 $minuteKey = $time->copy()->subMinutes($j)->format('H:i');
-                if (isset($payloadsPerMinute[$minuteKey])) {
-                    $intervalCounts += $payloadsPerMinute[$minuteKey]->count();
-                }
+                $intervalCounts += $payloads[$minuteKey] ?? 0;
             }
-            
+
             $labels[] = $formattedTime;
             $data[] = $intervalCounts;
         }
@@ -47,9 +53,28 @@ class FormPayloads2 extends LineChartWidget
                     'label' => 'Payloads',
                     'data' => $data,
                     'borderColor' => 'rgb(75, 192, 192)',
+                    'backgroundColor' => 'rgba(75, 192, 192, 0.2)',
+                    'fill' => true,
+                    'tension' => 0.4,
                 ],
             ],
             'labels' => $labels,
+        ];
+    }
+
+    protected function getOptions(): array
+    {
+        return [
+            'responsive' => true,
+            'maintainAspectRatio' => false,
+            'scales' => [
+                'y' => [
+                    'beginAtZero' => true,
+                    'ticks' => [
+                        'precision' => 0,
+                    ],
+                ],
+            ],
         ];
     }
 }

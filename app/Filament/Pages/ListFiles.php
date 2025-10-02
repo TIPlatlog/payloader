@@ -3,11 +3,12 @@
 namespace App\Filament\Pages;
 
 use Filament\Pages\Page;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 
 
 class ListFiles extends Page
 {
-   
+    use HasPageShield;
 
     protected static ?string $navigationIcon = 'heroicon-o-folder';
     protected static ?string $title = 'Arquivos Assinados';
