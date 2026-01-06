@@ -14,6 +14,7 @@ class MainController extends Controller
 {
     public function storePod(Request $json)
     {     
+     
             $data=$json->all();
             $insert = new Rota();
             $insert->data_planejada=$data['planned_date'];

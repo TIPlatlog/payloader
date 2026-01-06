@@ -29,4 +29,23 @@ Route::get('/documentos/download/{filename}', function ($filename) {
     // Retorna a resposta de download
     return Storage::disk('coletores')->download($filename);
 
-})->name('documentos.download');#->middleware(['auth', 'permission:page_ListarDocumentos']);
+})->name('documentos.download');
+
+
+
+Route::get('/termos/manutencao/download/{filename}', function ($filename) {
+    
+    // Validação de segurança básica para evitar travessia de diretório
+    if (str_contains($filename, '..') || str_contains($filename, '/')) {
+        abort(404, 'Nome de arquivo inválido.');
+    }
+
+    $disk = Storage::disk('manutencao');
+
+    if (!$disk->exists($filename)) {
+        abort(404, 'Arquivo não encontrado.');
+    }
+
+    return $disk->download($filename);
+
+})->name('termos.manutencao.download');

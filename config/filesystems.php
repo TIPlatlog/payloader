@@ -73,6 +73,15 @@ return [
             'throw' => false,
         ],
 
+
+         'manutencao'=>[
+            'driver' => 'local',
+            'root' => '/var/www/termo/manutencao',
+            'url' => env('APP_URL').'/external_files',
+            'visibility' => 'public',
+            'throw' => false,
+        ],
+
     ],
 
     /*

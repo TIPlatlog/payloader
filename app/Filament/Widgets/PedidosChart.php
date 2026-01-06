@@ -6,12 +6,14 @@ use App\Models\Pedido;
 use Carbon\Carbon;
 use Filament\Widgets\BarChartWidget;
 use Illuminate\Support\Facades\DB;
+use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 
 class PedidosChart extends BarChartWidget
 {
+    use HasWidgetShield;
     protected static ?string $heading = 'Pedidos nos Últimos 3 Meses';
     protected static ?string $maxHeight = '400px';
-
+    protected static ?int $sort = 6;
     protected function getData(): array
     {
         Carbon::setLocale(config('app.locale', 'pt_BR'));

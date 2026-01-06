@@ -15,11 +15,11 @@ class ListarDocumentos extends Page
     use HasPageShield; 
     use WithPagination;
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static ?string $navigationIcon = 'heroicon-o-folder';
     protected static string $view = 'filament.pages.listar-documentos';
     protected static ?string $navigationGroup = 'Gestão de Documentos';
-    protected static ?string $title = 'Documentos Externos';
-    protected static ?string $navigationLabel = 'Coletores';
+    protected static ?string $title = 'Termos de Responsabilidade Coletores';
+    protected static ?string $navigationLabel = 'Termos Coletores';
 
     public string $search = '';
 
