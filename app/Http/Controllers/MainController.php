@@ -9,12 +9,19 @@ use App\Models\Item;
 use App\Models\Payload;
 use App\Models\Formulario;
 use App\Models\FormPayloads;
+use Illuminate\Support\Facades\Log;
+use Exception;
+use Illuminate\Support\Facades\Cache;
 
 class MainController extends Controller
 {
     public function storePod(Request $json)
-    {     
+    {      
+        $idErro=0;
+        try{
             $data=$json->all();
+              
+
             $insert = new Rota();
             $insert->data_planejada=$data['planned_date'];
             $insert->descricao=$data['description'];
@@ -42,13 +49,17 @@ class MainController extends Controller
             $insert->chegada_visitaH=date('H:i:s',strtotime($data['visit_arrival']));
             $insert->saida_visitaD=date('d/m/Y',strtotime($data['visit_leave']));
             $insert->saida_visitaH=date('H:i:s',strtotime($data['visit_leave']));
-            $insert->responsavel_receb=$data['custom_fields'][0]['value'];
-            $insert->documento=$data['custom_fields'][1]['value'];
+            $valResponsavel = data_get($data, 'custom_fields.0.value');
+            $insert->responsavel_receb = $valResponsavel ?: 'Fechado pela Torre';
+
+            $valDocumento = data_get($data, 'custom_fields.1.value');
+            $insert->documento = $valDocumento ?: '0000';
+
             $insert->codigo_rota=$data['route_code'];
             $insert->identificador=$data['planned_date'].$data['route_id'].$data['trip_number'].$data['address_code'];
             $insert->save();
 
-            //inseert tabela cliente
+            //inseert tabela clientecus
             $codigo=Cliente::where($data['address_code']);
             if (!$codigo) {
             $insertCliente = new Cliente2();
@@ -90,13 +101,20 @@ class MainController extends Controller
         $insertItem->codigo_motivo = $item['reason_code'];
         $insertItem->save();
     }
+        
      }
 	//insert json pod
-      $insertPayload = new Payload();
-      $insertPayload->json_data=json_encode($data,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
-      $insertPayload->loja=$data['address_name'];
-      $insertPayload->save();
-	
+    $insertPayload = new Payload();
+    $insertPayload->json_data=json_encode($data,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
+    $insertPayload->loja=$data['address_name'];
+    $insertPayload->save();
+    Log::info('Json processado corretamente para o payload de ID: '. $insertPayload->id);
+     return response()->json(['message'=>'JSON Rcebido,'],200);
+    }catch( Exception $e){
+       $idErro= Cache::increment('contador erros pod');
+        Log::error("Erro ao processar o Payload".$e->getMessage()."com o ID: ".$idErro);
+        return response()->json(['message falha ao receber o json, verificar logs, ID do erro'.$idErro]);
+    }
        
 
   }

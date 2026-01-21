@@ -3,21 +3,13 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\FormPayloadsResource\Pages;
-use App\Filament\Resources\FormPayloadsResource\RelationManagers;
 use App\Models\FormPayloads;
-use Filament\Forms;
 use Filament\Resources\Form;
 use Filament\Resources\Resource;
 use Filament\Resources\Table;
 use Filament\Tables;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea; 
-use Filament\Forms\Components\Button;
-use Filament\Forms\Components\Select;
-
 
 class FormPayloadsResource extends Resource
 {
@@ -33,7 +25,6 @@ class FormPayloadsResource extends Resource
                     ->label('Dados JSON')
                     ->required()
                     ->columnSpan(2),
-
             ]);
     }
 
@@ -42,8 +33,8 @@ class FormPayloadsResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('id')->label('ID')->sortable(),
-		TextColumn::make('loja')->label('Loja')->searchable(),
-		TextColumn::make('data_de_insercao')->label('Data')
+                TextColumn::make('loja')->label('Loja')->searchable(),
+                TextColumn::make('data_de_insercao')->label('Data')
             ])
             ->filters([
                 //
@@ -58,17 +49,14 @@ class FormPayloadsResource extends Resource
     
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
     
     public static function getPages(): array
     {
         return [
             'index' => Pages\ListFormPayloads::route('/'),
-            //'create' => Pages\CreateFormPayloads::route('/create'),
-            //'edit' => Pages\EditFormPayloads::route('/{record}/edit'),
+            'edit' => Pages\EditFormPayloads::route('/{record}/edit'),
         ];
     }    
 }
